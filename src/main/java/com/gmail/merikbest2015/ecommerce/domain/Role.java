@@ -1,15 +1,12 @@
 package com.gmail.merikbest2015.ecommerce.domain;
 
-import org.springframework.security.core.GrantedAuthority;
-
 /**
- * Enumeration of possible user roles implements methods of the {@link GrantedAuthority} interface.
+ * Enumeration of possible user roles.
  *
  * @author Miroslav Khotinskiy (merikbest2015@gmail.com)
  * @version 1.0
- * @see GrantedAuthority
  */
-public enum Role implements GrantedAuthority {
+public enum Role {
     /**
      * Site customer role.
      */
@@ -20,9 +17,4 @@ public enum Role implements GrantedAuthority {
      *
      */
     ADMIN;
-
-    @Override
-    public String getAuthority() {
-        return name();
-    }
 }

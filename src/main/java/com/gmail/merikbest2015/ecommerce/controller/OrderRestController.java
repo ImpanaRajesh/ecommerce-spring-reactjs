@@ -1,20 +1,21 @@
 package com.gmail.merikbest2015.ecommerce.controller;
 
 import com.gmail.merikbest2015.ecommerce.domain.Order;
-import com.gmail.merikbest2015.ecommerce.domain.Perfume;
+import com.gmail.merikbest2015.ecommerce.domain.Product;
 import com.gmail.merikbest2015.ecommerce.domain.User;
 import com.gmail.merikbest2015.ecommerce.service.OrderService;
 import com.gmail.merikbest2015.ecommerce.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
 import java.util.List;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * User order controller class.
@@ -24,7 +25,6 @@ import java.util.Map;
  * The @RequestMapping("/api/v1/rest") annotation informs that this controller will process requests whose URI begins
  * with "/api/v1/rest".
  *
- * @author Miroslav Khotinskiy (merikbest2015@gmail.com)
  * @version 2.0
  * @see Order
  * @see User
@@ -34,6 +34,8 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/v1/rest")
 public class OrderRestController {
+    private static final Logger logger = LoggerFactory.getLogger(OrderRestController.class);
+
     /**
      * Service object for working with user.
      */
@@ -61,38 +63,42 @@ public class OrderRestController {
      * Returns the user order.
      * URL request {"/order"}, method GET.
      *
-     * @param userSession request authenticated user.
+     * @param email request authenticated user.
      * @return ResponseEntity with HTTP response: status code, headers, and body.
      */
     @GetMapping("/order")
-    public ResponseEntity<?> getOrder(@AuthenticationPrincipal User userSession) {
-        User user = userService.findByEmail(userSession.getEmail());
-        List<Perfume> perfumeList = user.getPerfumeList();
+    public ResponseEntity<?> getOrder(@RequestParam String email) {
+        logger.info("Fetching order for user: {}", email);
+        User user = userService.findByEmail(email);
+        List<Product> ProductList = user.getProductList();
 
-        return new ResponseEntity<>(perfumeList, HttpStatus.OK);
+        return new ResponseEntity<>(ProductList, HttpStatus.OK);
     }
 
     /**
      * Saves the user order.
      * URL request {"/order"}, method POST.
      *
-     * @param userSession   requested authenticated user.
+     * @param email         requested authenticated user.
      * @param validOrder    requested valid order.
      * @param bindingResult errors in validating http request.
      * @return ResponseEntity with HTTP response: status code, headers, and body.
      */
     @PostMapping("/order")
     public ResponseEntity<?> postOrder(
-            @AuthenticationPrincipal User userSession,
+            @RequestParam String email,
             @Valid @RequestBody Order validOrder,
             BindingResult bindingResult
     ) {
         if (bindingResult.hasErrors()) {
+            logger.warn("Validation errors while posting order for user: {}", email);
             Map<String, String> errorsMap = ControllerUtils.getErrors(bindingResult);
 
             return new ResponseEntity<>(errorsMap, HttpStatus.BAD_REQUEST);
         } else {
-            Order order = orderService.postOrder(validOrder, userSession);
+            User user = userService.findByEmail(email);
+            Order order = orderService.postOrder(validOrder, user);
+            logger.info("Order created successfully for user: {}. Order ID: {}", email, order.getId());
 
             return new ResponseEntity<>(order, HttpStatus.CREATED);
         }
@@ -106,6 +112,7 @@ public class OrderRestController {
      */
     @GetMapping("/order/finalize")
     public ResponseEntity<?> finalizeOrder() {
+        logger.info("Finalizing order");
         List<Order> orderList = orderService.findAll();
         Order orderIndex = orderList.get(orderList.size() - 1);
 
@@ -116,12 +123,13 @@ public class OrderRestController {
      * Returns all user orders.
      * URL request {"/order/list"}, method GET.
      *
-     * @param userSession requested authenticated user.
+     * @param email requested authenticated user.
      * @return ResponseEntity with HTTP response: status code, headers, and body.
      */
     @GetMapping("/order/list")
-    public ResponseEntity<?> getUserOrdersList(@AuthenticationPrincipal User userSession) {
-        User user = userService.findByEmail(userSession.getEmail());
+    public ResponseEntity<?> getUserOrdersList(@RequestParam String email) {
+        logger.info("Fetching order list for user: {}", email);
+        User user = userService.findByEmail(email);
         List<Order> orders = orderService.findOrderByUser(user);
 
         return new ResponseEntity<>(orders, HttpStatus.OK);

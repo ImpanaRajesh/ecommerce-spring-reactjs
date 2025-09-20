@@ -9,8 +9,6 @@ import {
     LOGOUT_SUCCESS,
     FORGOT_PASSWORD_SUCCESS,
     FORGOT_PASSWORD_FAILURE,
-    ACTIVATE_ACCOUNT_SUCCESS,
-    ACTIVATE_ACCOUNT_FAILURE,
     RESET_PASSWORD_CODE_SUCCESS,
     RESET_PASSWORD_CODE_FAILURE,
     RESET_PASSWORD_SUCCESS,
@@ -22,10 +20,9 @@ export const login = (data, history) => async (dispatch) => {
     try {
         const response = await axios.post(API_BASE_URL + "/login", data);
 
-        localStorage.setItem("email", response.data.email);
-        localStorage.setItem("token", response.data.token);
-        localStorage.setItem("userRole", response.data.userRole);
-        localStorage.setItem("isLoggedIn", true);
+    localStorage.setItem("email", response.data.email);
+    localStorage.setItem("userRole", response.data.userRole);
+    localStorage.setItem("isLoggedIn", true);
 
         dispatch({
             type: LOGIN_SUCCESS,
@@ -59,27 +56,13 @@ export const registration = (data) => async (dispatch) => {
 };
 
 export const logout = () => async (dispatch) => {
-    localStorage.clear();
+    localStorage.removeItem("email");
+    localStorage.removeItem("userRole");
+    localStorage.removeItem("isLoggedIn");
 
     dispatch({
         type: LOGOUT_SUCCESS
     })
-};
-
-export const activateAccount = (code) => async (dispatch) => {
-    try {
-        const response = await axios.get(API_BASE_URL + "/activate/" + code);
-
-        dispatch({
-            type: ACTIVATE_ACCOUNT_SUCCESS,
-            payload: response.data
-        })
-    } catch (error) {
-        dispatch({
-            type: ACTIVATE_ACCOUNT_FAILURE,
-            payload: error.response.data
-        })
-    }
 };
 
 export const forgotPassword = (data) => async (dispatch) => {
@@ -137,6 +120,7 @@ export const formReset = () => async (dispatch) => {
         type: FORM_RESET,
     })
 };
+
 
 
 

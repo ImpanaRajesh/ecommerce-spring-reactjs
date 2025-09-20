@@ -1,27 +1,24 @@
 package com.gmail.merikbest2015.ecommerce.service.Impl;
 
-import com.gmail.merikbest2015.ecommerce.domain.Perfume;
+import com.gmail.merikbest2015.ecommerce.domain.Product;
 import com.gmail.merikbest2015.ecommerce.domain.Review;
+import com.gmail.merikbest2015.ecommerce.dto.PasswordResetDto;
+import com.gmail.merikbest2015.ecommerce.repository.ProductRepository;
+import com.gmail.merikbest2015.ecommerce.repository.ReviewRepository;
 import com.gmail.merikbest2015.ecommerce.domain.Role;
 import com.gmail.merikbest2015.ecommerce.domain.User;
-import com.gmail.merikbest2015.ecommerce.dto.PasswordResetDto;
-import com.gmail.merikbest2015.ecommerce.repository.PerfumeRepository;
-import com.gmail.merikbest2015.ecommerce.repository.ReviewRepository;
 import com.gmail.merikbest2015.ecommerce.repository.UserRepository;
 import com.gmail.merikbest2015.ecommerce.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.authentication.LockedException;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * The service layer class implements the accessor methods of {@link User} objects
@@ -30,36 +27,24 @@ import java.util.stream.Collectors;
  * is a service - a component of the service layer. Service is a subtype of @Component class.
  * Using this annotation will automatically search for service beans.
  *
- * @author Miroslav Khotinskiy (merikbest2015@gmail.com)
  * @version 1.0
  * @see User
  * @see UserService
- * @see UserDetailsService
  * @see UserRepository
  * @see MailSender
  */
 @Service("userDetailsServiceImpl")
-public class UserServiceImpl implements UserDetailsService, UserService {
+public class UserServiceImpl implements UserService {
+    private static final Logger logger = LoggerFactory.getLogger(UserServiceImpl.class);
+
     /**
      * Implementation of the {@link UserRepository} interface
      * for working with users with a database.
      */
     private final UserRepository userRepository;
 
-    /**
-     * Implementation of the {@link MailSender} class
-     * for working with email.
-     */
-    private final MailSender mailSender;
-
-    /**
-     * Implementation of the {@link PasswordEncoder} interface
-     * for encoding passwords.
-     */
-    private final PasswordEncoder passwordEncoder;
-
     // Doc
-    private final PerfumeRepository perfumeRepository;
+    private final ProductRepository ProductRepository;
 
     // Doc
     private final ReviewRepository reviewRepository;
@@ -75,22 +60,15 @@ public class UserServiceImpl implements UserDetailsService, UserService {
      * The @Autowired annotation will allow Spring to automatically initialize objects.
      * @param userRepository  implementation of the {@link UserRepository} interface
      *                        for working with users with a database.
-     * @param mailSender      implementation of the {@link MailSender} class
-     *                        for working with email.
-     * @param passwordEncoder implementation of the {@link PasswordEncoder} interface
-     * @param perfumeRepository
+     * @param ProductRepository
      * @param reviewRepository
      */
     @Autowired
     public UserServiceImpl(UserRepository userRepository,
-                           MailSender mailSender,
-                           PasswordEncoder passwordEncoder,
-                           PerfumeRepository perfumeRepository,
+                           ProductRepository ProductRepository,
                            ReviewRepository reviewRepository) {
         this.userRepository = userRepository;
-        this.mailSender = mailSender;
-        this.passwordEncoder = passwordEncoder;
-        this.perfumeRepository = perfumeRepository;
+        this.ProductRepository = ProductRepository;
         this.reviewRepository = reviewRepository;
     }
 
@@ -138,17 +116,6 @@ public class UserServiceImpl implements UserDetailsService, UserService {
     }
 
     /**
-     * Returns the user that has the same activation code as the value of the input parameter.
-     *
-     * @param code activation code to return.
-     * @return The {@link User} class object.
-     */
-    @Override
-    public User findByActivationCode(String code) {
-        return userRepository.findByActivationCode(code);
-    }
-
-    /**
      * Returns the user that has the same password reset code as the value of the input parameter.
      *
      * @param code password reset code.
@@ -167,30 +134,8 @@ public class UserServiceImpl implements UserDetailsService, UserService {
      */
     @Override
     public User save(User user) {
+        logger.info("Saving user: {}", user.getEmail());
         return userRepository.save(user);
-    }
-
-    /**
-     * Locates the user based on the email.
-     *
-     * @param email the email identifying the user whose data is required.
-     * @return a fully populated user record.
-     * @throws UsernameNotFoundException if the user could not be found or the user has no GrantedAuthority.
-     * @throws LockedException           if an authentication request is rejected because the account is locked.
-     */
-    @Override
-    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException, LockedException {
-        User user = userRepository.findByEmail(email);
-
-        if (user == null) {
-            throw new UsernameNotFoundException("User not found");
-        }
-
-        if (user.getActivationCode() != null) {
-            throw new LockedException("email not activated");
-        }
-
-        return user;
     }
 
     /**
@@ -201,26 +146,17 @@ public class UserServiceImpl implements UserDetailsService, UserService {
      */
     @Override
     public boolean addUser(User user) {
+        logger.info("Attempting to add user: {}", user.getEmail());
         User userFromDb = userRepository.findByEmail(user.getEmail());
-
         if (userFromDb != null) {
+            logger.warn("User already exists: {}", user.getEmail());
             return false;
         }
 
-        user.setActive(false);
         user.setRoles(Collections.singleton(Role.USER));
-        user.setActivationCode(UUID.randomUUID().toString());
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
-
         userRepository.save(user);
 
-        String subject = "Activation code";
-        List<String> emailMessages = new ArrayList<>();
-        emailMessages.add("Welcome to Perfume online store.");
-        emailMessages.add("Please follow the link ");
-
-        sendMessage(user, emailMessages, subject, user.getActivationCode(), "activate");
-
+        logger.info("User added: {}", user.getEmail());
         return true;
     }
 
@@ -241,39 +177,8 @@ public class UserServiceImpl implements UserDetailsService, UserService {
         user.setPasswordResetCode(UUID.randomUUID().toString());
         userRepository.save(user);
 
-        String subject = "Password reset";
-        List<String> emailMessages = new ArrayList<>();
-        emailMessages.add("We have received a request to reset the password for your account.");
-        emailMessages.add("To reset your password, follow this link ");
-
-        sendMessage(user, emailMessages, subject, user.getPasswordResetCode(), "reset");
-
+        // Email sending removed
         return true;
-    }
-
-    /**
-     * Send message to user email with activation/reset code.
-     *
-     * @param user the user to whom a message with an activation/reset code will be sent to email.
-     * @param emailMessages email message body.
-     * @param subject email message subject.
-     * @param code activation/reset code.
-     * @param urlPart part of url.
-     */
-    @Override
-    public void sendMessage(User user, List<String> emailMessages, String subject, String code, String urlPart) {
-        if (!StringUtils.isEmpty(user.getEmail())) {
-            String message = String.format("Hello, %s! \n" + "%s \n" + "%s http://%s/%s/%s",
-                    user.getUsername(),
-                    emailMessages.get(0),
-                    emailMessages.get(1),
-                    hostname,
-                    urlPart,
-                    code
-            );
-
-            mailSender.send(user.getEmail(), subject, message);
-        }
     }
 
     /**
@@ -284,31 +189,11 @@ public class UserServiceImpl implements UserDetailsService, UserService {
     @Override
     public void passwordReset(PasswordResetDto passwordReset) {
         User user = userRepository.findByEmail(passwordReset.getEmail());
-        user.setPassword(passwordEncoder.encode(passwordReset.getPassword()));
+        // Store password as plain text
+        user.setPassword(passwordReset.getPassword());
         user.setPasswordResetCode(null);
 
         userRepository.save(user);
-    }
-
-    /**
-     * Return true if activation code is exists.
-     *
-     * @param code activation code from the database.
-     * @return true if activation code is exists.
-     */
-    @Override
-    public boolean activateUser(String code) {
-        User user = userRepository.findByActivationCode(code);
-
-        if (user == null) {
-            return false;
-        }
-
-        user.setActivationCode(null);
-        user.setActive(true);
-        userRepository.save(user);
-
-        return true;
     }
 
     /**
@@ -344,6 +229,7 @@ public class UserServiceImpl implements UserDetailsService, UserService {
      */
     @Override
     public void updateProfile(User user, String password, String email) {
+        logger.info("Updating profile for user: {}", user.getEmail());
         String userEmail = user.getEmail();
 
         boolean isEmailChanged = (email != null && !email.equals(userEmail)) ||
@@ -351,38 +237,34 @@ public class UserServiceImpl implements UserDetailsService, UserService {
 
         if (isEmailChanged) {
             user.setEmail(email);
-
-            if (!StringUtils.isEmpty(email)) {
-                user.setActivationCode(UUID.randomUUID().toString());
-            }
+            // Removed activation code logic
         }
-
         if (!StringUtils.isEmpty(password)) {
-            user.setPassword(passwordEncoder.encode(password));
+            // Store password as plain text
+            user.setPassword(password);
         }
 
         userRepository.save(user);
-
-//        if (isEmailChanged) {
-//            sendMessage(user);
-//        }
+        logger.info("Profile updated for user: {}", user.getEmail());
     }
 
     /**
-     * Save perfume review.
+     * Save Product review.
      *
-     * @param review    review for current perfume with author and message.
-     * @param perfumeId perfume id in database.
+     * @param review    review for current Product with author and message.
+     * @param ProductId Product id in database.
      */
     @Override
-    public void addReviewToPerfume(Review review, Long perfumeId) {
-        Perfume perfume = perfumeRepository.getOne(perfumeId);
-        Review perfumeReview = new Review();
-        perfumeReview.setAuthor(review.getAuthor());
-        perfumeReview.setMessage(review.getMessage());
-        perfumeReview.setDate(LocalDate.now());
-        perfume.getReviews().add(perfumeReview);
+    public void addReviewToProduct(Review review, Long ProductId) {
+        logger.info("Adding review to ProductId: {} by author: {}", ProductId, review.getAuthor());
+        Product Product = ProductRepository.getOne(ProductId);
+        Review ProductReview = new Review();
+        ProductReview.setAuthor(review.getAuthor());
+        ProductReview.setMessage(review.getMessage());
+        ProductReview.setDate(LocalDate.now());
+        Product.getReviews().add(ProductReview);
 
-        reviewRepository.save(perfumeReview);
+        reviewRepository.save(ProductReview);
+        logger.info("Review added to ProductId: {}", ProductId);
     }
 }

@@ -1,3 +1,4 @@
+import { manufacturer, category, price } from "./MenuData";
 import React, {Component} from "react";
 import {Route} from "react-router-dom";
 import {connect} from "react-redux";
@@ -6,41 +7,40 @@ import PropTypes from "prop-types";
 import Checkbox from "../../component/CheckBox/Checkbox";
 import CheckboxRadio from "../../component/CheckboxRadio/CheckboxRadio";
 import MenuCards from "../../component/MenuCards/MenuCards";
-import {gender, perfumer, price} from "./MenuData";
 import {
-    fetchPerfumes,
-    fetchPerfumesByPerfumer,
-    fetchPerfumesByGender,
-    fetchPerfumesByFilterParams
-} from "../../actions/perfume-actions";
+    fetchProducts,
+    fetchProductsByManufacturer,
+    fetchProductsByCategory,
+    fetchProductsByFilterParams
+} from "../../actions/product-actions";
 import "./MenuStyle.css";
 
 class Menu extends Component {
     state = {
         filterParams: {
-            perfumers: [],
-            genders: [],
+            manufacturers: [],
+            categories: [],
             prices: []
         }
     };
 
     componentDidMount() {
-        const perfumeData = this.props.location.state.id;
+        const productData = this.props.location.state.id;
 
-        if (perfumeData === "female" || perfumeData === "male") {
-            this.props.fetchPerfumesByGender({perfumeGender: perfumeData});
+        if (productData === "food" || productData === "furniture") {
+            this.props.fetchProductsByCategory({category: productData});
             window.scrollTo(0, 0);
-        } else if (perfumeData === "all") {
-            this.props.fetchPerfumes();
+        } else if (productData === "all") {
+            this.props.fetchProducts();
             window.scrollTo(0, 0);
-        } else if (perfumeData) {
-            this.props.fetchPerfumesByPerfumer({perfumer: perfumeData});
+        } else if (productData) {
+            this.props.fetchProductsByManufacturer({manufacturer: productData});
             window.scrollTo(0, 0);
         }
     }
 
     getProducts = (variables) => {
-        this.props.fetchPerfumesByFilterParams(variables);
+        this.props.fetchProductsByFilterParams(variables);
     };
 
     handlePrice = (value) => {
@@ -57,37 +57,37 @@ class Menu extends Component {
     };
 
     handleFilters = (filters, category) => {
-        const newFilters = this.state.filterParams
-        newFilters[category] = filters
+        const newFilters = {...this.state.filterParams};
+        newFilters[category] = filters;
 
         if (category === "prices") {
-            let priceValues = this.handlePrice(filters)
-            newFilters[category] = priceValues
+            let priceValues = this.handlePrice(filters);
+            newFilters[category] = priceValues;
         }
 
-        this.getProducts(newFilters)
-        this.setState(newFilters);
+        this.getProducts(newFilters);
+        this.setState({filterParams: newFilters});
     };
 
     render() {
-        const {perfumes} = this.props;
+    const {products} = this.props;
 
         return (
             <div className="container d-flex">
                 <nav id="sidebar">
                     <div className="sidebar-header">
-                        <h3>Perfumes</h3>
+                        <h3>Products</h3>
                     </div>
                     <ul className="list-unstyled components">
-                        <h5>Brand</h5>
+                        <h5>Manufacturer</h5>
                         <li className="active mb-2" id="homeSubmenu">
-                            <Checkbox list={perfumer}
-                                      handleFilters={(filters) => this.handleFilters(filters, "perfumers")}/>
+                            <Checkbox list={manufacturer}
+                                      handleFilters={(filters) => this.handleFilters(filters, "manufacturers")}/>
                         </li>
-                        <h5>Gender</h5>
+                        <h5>Category</h5>
                         <li className="active mb-2">
-                            <Checkbox list={gender}
-                                      handleFilters={(filters) => this.handleFilters(filters, "genders")}/>
+                            <Checkbox list={category}
+                                      handleFilters={(filters) => this.handleFilters(filters, "categories")}/>
                         </li>
                         <h5>Price</h5>
                         <li className="active mb-2">
@@ -96,30 +96,29 @@ class Menu extends Component {
                         </li>
                     </ul>
                 </nav>
-                <Route exact component={() => <MenuCards data={perfumes} itemsPerPage={16} searchByData={[
-                    {label: 'Brand', value: 'perfumer'},
-                    {label: 'Perfume title', value: 'perfumeTitle'},
-                    {label: 'Manufacturer country', value: 'country'}]}/>}/>
+                <Route exact component={() => <MenuCards data={products} itemsPerPage={16} searchByData={[
+                    {label: 'Manufacturer', value: 'manufacturer'},
+                    {label: 'Product title', value: 'productTitle'}]}/>}/>
             </div>
         );
     }
 }
 
 Menu.propTypes = {
-    fetchPerfumes: PropTypes.func.isRequired,
-    fetchPerfumesByPerfumer: PropTypes.func.isRequired,
-    fetchPerfumesByGender: PropTypes.func.isRequired,
-    fetchPerfumesByFilterParams: PropTypes.func.isRequired,
-    perfumes: PropTypes.array.isRequired
+    fetchProducts: PropTypes.func.isRequired,
+    fetchProductsByManufacturer: PropTypes.func.isRequired,
+    fetchProductsByCategory: PropTypes.func.isRequired,
+    fetchProductsByFilterParams: PropTypes.func.isRequired,
+    products: PropTypes.array.isRequired
 };
 
 const mapStateToProps = (state) => ({
-    perfumes: state.perfume.perfumes,
+    products: state.product.products,
 });
 
 export default connect(mapStateToProps, {
-    fetchPerfumes,
-    fetchPerfumesByPerfumer,
-    fetchPerfumesByGender,
-    fetchPerfumesByFilterParams
+    fetchProducts,
+    fetchProductsByManufacturer,
+    fetchProductsByCategory,
+    fetchProductsByFilterParams
 })(Menu);

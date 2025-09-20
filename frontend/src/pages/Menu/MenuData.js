@@ -1,33 +1,29 @@
-const perfumer = [
-    {"name": "Burberry"},
-    {"name": "Bvlgari"},
-    {"name": "Calvin Klein"},
-    {"name": "Carolina Herrera"},
-    {"name": "Chanel"},
-    {"name": "Creed"},
-    {"name": "Dior"},
-    {"name": "Dolce&Gabbana"},
-    {"name": "Este Lauder"},
-    {"name": "Giorgio Armani"},
-    {"name": "Givency"},
-    {"name": "Gucci"},
-    {"name": "Guerlain"},
-    {"name": "Hermes"},
-    {"name": "Hugo Boss"},
-    {"name": "Jean Paul Gaultier"},
-    {"name": "Lancome"},
-    {"name": "Nina Ricci"},
-    {"name": "Paco Rabanne"},
-    {"name": "Prada"},
-    {"name": "Tom Ford"},
-    {"name": "Valentino"},
-    {"name": "Versace"},
-    {"name": "Victoria`s Secret"},
-]
+const manufacturer = [
+    {"name": "FreshFarms"},
+    {"name": "WoodWorks"},
+    {"name": "TropiCo"},
+    {"name": "ComfortHome"},
+    {"name": "BakeHouse"},
+    {"name": "SeatingPro"},
+    {"name": "DairyPure"},
+    {"name": "FurniStore"},
+    {"name": "CitrusWorld"},
+    {"name": "SleepWell"},
+    {"name": "FarmFresh"},
+    {"name": "ClosetPro"},
+    {"name": "VeggieMart"},
+    {"name": "UrbanFurnish"},
+    {"name": "GrainHouse"},
+    {"name": "HomeDeco"},
+    {"name": "MeatMaster"},
+    {"name": "OfficePro"},
+    {"name": "DairyLand"},
+    {"name": "RelaxHome"}
+];
 
-const gender = [
-    {"name": "male", "label": "для женщин"},
-    {"name": "female", "label": "для мужчин"},
+const category = [
+    {"name": "food", "label": "Food"},
+    {"name": "furniture", "label": "Furniture"},
 ]
 
 const price = [
@@ -38,4 +34,4 @@ const price = [
     {"id": 5, "name": "90 - 175+ $", "array": [90, 250]}
 ]
 
-export {perfumer, gender, price};
+export {manufacturer, category, price};

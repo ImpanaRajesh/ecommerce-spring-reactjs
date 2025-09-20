@@ -10,7 +10,6 @@ import java.util.stream.Collectors;
 /**
  * Class with utility methods for controller classes.
  *
- * @author Miroslav Khotinskiy (merikbest2015@gmail.com)
  * @version 2.0
  */
 public class ControllerUtils {

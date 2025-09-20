@@ -8,13 +8,13 @@ import {
 import {API_BASE_URL} from "../utils/constants/url";
 
 export const updateUserInfo = (userData, history) => async (dispatch) => {
-    axios({
+    const email = localStorage.getItem("email");
+    await axios({
         method: "PUT",
-        url: API_BASE_URL + "/user/edit",
+        url: API_BASE_URL + "/user/edit?email=" + email,
         data: userData,
         headers: {
-            "Content-Type" : "application/json",
-            "Authorization": localStorage.getItem("token")
+            "Content-Type" : "application/json"
         }
     });
 
@@ -25,9 +25,10 @@ export const updateUserInfo = (userData, history) => async (dispatch) => {
     history.push("/account");
 };
 
-export const addReviewToPerfume = (data) => async (dispatch) => {
+export const addReviewToProduct = (data) => async (dispatch) => {
     try {
-        await axios.post(API_BASE_URL + "/user/review", data);
+        const email = localStorage.getItem("email");
+        await axios.post(API_BASE_URL + "/user/review?email=" + email, data);
 
         dispatch({
             type: USER_ADDED_REVIEW_SUCCESS

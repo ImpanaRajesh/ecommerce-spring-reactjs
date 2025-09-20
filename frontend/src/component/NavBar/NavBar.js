@@ -62,7 +62,7 @@ class NavBar extends Component {
         return (
             <div>
                 <div id="header" className="container-fluid header-top d-none d-md-block pb-5 pt-5">
-                    <img src="https://i.ibb.co/fqYvrL8/LOGO4.jpg" className="rounded mx-auto d-block"/>
+                    <img src="/images/logo.png" alt="Logo" className="rounded mx-auto d-block" style={{ objectFit: "contain", maxWidth: "100%", width: "250px",height: "auto"}}/>
                 </div>
                 <div className="container-fluid bg-black">
                     <nav id="navbar-main" className={`container navbar navbar-expand-lg bg-black text-white `}
@@ -74,7 +74,7 @@ class NavBar extends Component {
                                 </li>
                                 <li className="nav-item">
                                     <Link to={{pathname: "/menu", state: {id: "all"}}}>
-                                        <span className="nav-link pl-5 pr-5">PERFUMES</span></Link>
+                                        <span className="nav-link pl-5 pr-5">PRODUCTS</span></Link>
                                 </li>
                                 <li className="nav-item">
                                     <Link to={"/contacts"}><span className="nav-link pl-5 pr-5">CONTACTS</span></Link>

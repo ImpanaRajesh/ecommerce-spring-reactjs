@@ -7,8 +7,6 @@ import {
     LOGOUT_SUCCESS,
     FORGOT_PASSWORD_SUCCESS,
     FORGOT_PASSWORD_FAILURE,
-    ACTIVATE_ACCOUNT_SUCCESS,
-    ACTIVATE_ACCOUNT_FAILURE,
     RESET_PASSWORD_CODE_SUCCESS,
     RESET_PASSWORD_CODE_FAILURE,
     RESET_PASSWORD_SUCCESS,
@@ -39,12 +37,6 @@ const reducer = (state = initialState, action) => {
 
         case REGISTER_FAILURE:
             return {...state, errors: payload};
-
-        case ACTIVATE_ACCOUNT_SUCCESS:
-            return {...state, success: payload};
-
-        case ACTIVATE_ACCOUNT_FAILURE:
-            return {...state, error: payload};
 
         case FORGOT_PASSWORD_SUCCESS:
             return {...state, success: payload};

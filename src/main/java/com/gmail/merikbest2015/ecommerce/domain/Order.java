@@ -1,10 +1,5 @@
 package com.gmail.merikbest2015.ecommerce.domain;
 
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-
 import javax.persistence.*;
 import javax.validation.constraints.Email;
 import javax.validation.constraints.Min;
@@ -18,22 +13,14 @@ import java.util.List;
  * The class describes the "Orders" entity.
  * The @Entity annotation says that objects of this class will be processed by hibernate.
  * The @Table (name = "orders") annotation indicates to the "orders" table in which the objects will be stored.
- * The @Getter and @Setter annotation generates getters and setters for all fields.
- * The @NoArgsConstructor annotation generates no-args constructor.
- * The @EqualsAndHashCode annotation generates implementations for the {@code equals} and {@code hashCode} methods inherited
- * by all objects, based on relevant fields.
  *
  * @author Miroslav Khotinskiy (merikbest2015@gmail.com)
  * @version 1.0
  * @see User
- * @see Perfume
+ * @see Product
  */
 @Entity
 @Table(name = "orders")
-@Getter
-@Setter
-@NoArgsConstructor
-@EqualsAndHashCode(of = {"id", "user", "perfumeList"})
 public class Order {
     /**
      * The unique code of the object.
@@ -107,13 +94,13 @@ public class Order {
 
     /**
      * List of products in the order.
-     * Between the {@link Order} and {@link Perfume} objects, there is a many-to-many relationship, that is,
+     * Between the {@link Order} and {@link Product} objects, there is a many-to-many relationship, that is,
      * every record in one table is directly related to every record in another table.
      * Sampling on first access to the current object.
      */
     @OrderColumn
     @ManyToMany(fetch = FetchType.EAGER)
-    private List<Perfume> perfumeList;
+    private List<Product> productList;
 
     /**
      * The customer who made the order.
@@ -123,9 +110,51 @@ public class Order {
     @ManyToOne
     private User user;
 
+    public Order() {}
+
     public Order(User user) {
         this.date = LocalDate.now();
         this.user = user;
-        this.perfumeList = new ArrayList<>();
+        this.productList = new ArrayList<>();
+    }
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public Double getTotalPrice() { return totalPrice; }
+    public void setTotalPrice(Double totalPrice) { this.totalPrice = totalPrice; }
+    public LocalDate getDate() { return date; }
+    public void setDate(LocalDate date) { this.date = date; }
+    public String getFirstName() { return firstName; }
+    public void setFirstName(String firstName) { this.firstName = firstName; }
+    public String getLastName() { return lastName; }
+    public void setLastName(String lastName) { this.lastName = lastName; }
+    public String getCity() { return city; }
+    public void setCity(String city) { this.city = city; }
+    public String getAddress() { return address; }
+    public void setAddress(String address) { this.address = address; }
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
+    public String getPhoneNumber() { return phoneNumber; }
+    public void setPhoneNumber(String phoneNumber) { this.phoneNumber = phoneNumber; }
+    public Integer getPostIndex() { return postIndex; }
+    public void setPostIndex(Integer postIndex) { this.postIndex = postIndex; }
+    public List<Product> getProductList() { return productList; }
+    public void setProductList(List<Product> productList) { this.productList = productList; }
+    public User getUser() { return user; }
+    public void setUser(User user) { this.user = user; }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Order order = (Order) o;
+        return java.util.Objects.equals(id, order.id) &&
+                java.util.Objects.equals(user, order.user) &&
+                java.util.Objects.equals(productList, order.productList);
+    }
+
+    @Override
+    public int hashCode() {
+        return java.util.Objects.hash(id, user, productList);
     }
 }

@@ -10,12 +10,12 @@ import {
 import {API_BASE_URL} from "../utils/constants/url";
 
 export const fetchOrder = () => async (dispatch) => {
+    const email = localStorage.getItem("email");
     const response = await axios({
         method: "GET",
-        url: API_BASE_URL + "/order",
+        url: API_BASE_URL + "/order?email=" + email,
         headers: {
-            "Content-Type": "application/json",
-            "Authorization": localStorage.getItem("token")
+            "Content-Type": "application/json"
         }
     });
 
@@ -27,13 +27,13 @@ export const fetchOrder = () => async (dispatch) => {
 
 export const addOrder = (order, history) => async (dispatch) => {
     try {
+        const email = localStorage.getItem("email");
         const response = await axios({
             method: "POST",
-            url: API_BASE_URL + "/order",
+            url: API_BASE_URL + "/order?email=" + email,
             data: order,
             headers: {
-                "Content-Type": "application/json",
-                "Authorization": localStorage.getItem("token")
+                "Content-Type": "application/json"
             }
         });
 
@@ -52,12 +52,12 @@ export const addOrder = (order, history) => async (dispatch) => {
 };
 
 export const fetchUserOrders = () => async (dispatch) => {
+    const email = localStorage.getItem("email");
     const response = await axios({
         method: "GET",
-        url: API_BASE_URL + "/user/orders",
+        url: API_BASE_URL + "/user/orders?email=" + email,
         headers: {
-            "Content-Type": "application/json",
-            "Authorization": localStorage.getItem("token")
+            "Content-Type": "application/json"
         }
     });
 
@@ -68,7 +68,8 @@ export const fetchUserOrders = () => async (dispatch) => {
 };
 
 export const finalizeOrder = () => async (dispatch) => {
-    const response = await axios.get(API_BASE_URL + "/order/finalize");
+    const email = localStorage.getItem("email");
+    const response = await axios.get(API_BASE_URL + "/order/finalize?email=" + email);
 
     dispatch({
         type: ORDER_CONFIRMED_SUCCESS,

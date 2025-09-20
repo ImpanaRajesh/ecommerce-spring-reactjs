@@ -1,42 +1,25 @@
 package com.gmail.merikbest2015.ecommerce.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.userdetails.UserDetails;
 
 import javax.persistence.*;
 import javax.validation.constraints.Email;
 import javax.validation.constraints.NotBlank;
-import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 
 /**
- * The class describes the "User" entity implements methods of the {@link UserDetails} interface.
+ * The class describes the "User" entity.
  * The @Entity annotation says that objects of this class will be processed by hibernate.
  * The @Table (name = "usr") annotation indicates to the "usr" table in which the objects will be stored.
- * The @Getter and @Setter annotation generates getters and setters for all fields.
- * The @NoArgsConstructor annotation generates no-args constructor.
- * The @EqualsAndHashCode annotation generates implementations for the {@code equals} and {@code hashCode} methods inherited
- * by all objects, based on relevant fields.
  *
- * @author Miroslav Khotinskiy (merikbest2015@gmail.com)
  * @version 1.0
- * @see UserDetails
  * @see Perfume
  */
 @Entity
 @Table(name = "usr")
-@Getter
-@Setter
-@NoArgsConstructor
-@EqualsAndHashCode(of = {"id", "username", "activationCode"})
 @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
-public class User implements UserDetails {
+public class User {
     /**
      * The unique code of the object.
      * The @Id annotation says that the field is the key for the current object.
@@ -68,15 +51,6 @@ public class User implements UserDetails {
     @NotBlank(message = "Email cannot be empty")
     private String email;
 
-    /**
-     * Provides access to the site if the user has confirmed the activation code on his email.
-     */
-    private boolean active;
-
-    /**
-     * Activation code that is sent to the user's email.
-     */
-    private String activationCode;
 
     /**
      * Password reset code that is sent to the user's email.
@@ -100,7 +74,7 @@ public class User implements UserDetails {
      * Sampling on first access to the current object.
      */
     @ManyToMany(fetch = FetchType.EAGER)
-    private List<Perfume> perfumeList;
+    private List<Product> productList;
 
     /**
      * Method for verifying a user with administrator rights.
@@ -109,59 +83,67 @@ public class User implements UserDetails {
         return roles.contains(Role.ADMIN);
     }
 
-    /**
-     * Returns a boolean value depending on the account expiration date.
-     * Indicates whether the user's account has expired. An expired account cannot be authenticated.
-     * Implemented interface method {@link UserDetails}.
-     *
-     * @return {@code true} - if the user's account is valid (ie non-expired).
-     */
+    // Remove all Lombok imports and annotations
+    // Add explicit equals and hashCode methods if needed
+    // Add explicit no-args constructor
+    // (Getters and setters for User already added previously)
+
+    public User() {}
+
     @Override
-    public boolean isAccountNonExpired() {
-        return true;
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        User user = (User) o;
+        return java.util.Objects.equals(id, user.id) &&
+                java.util.Objects.equals(username, user.username);
     }
 
-    /**
-     * Indicates whether the user is locked or unlocked. A locked user cannot be authenticated.
-     * Implemented interface method {@link UserDetails}.
-     *
-     * @return {@code true} - if the user is not locked.
-     */
     @Override
-    public boolean isAccountNonLocked() {
-        return true;
+    public int hashCode() {
+        return java.util.Objects.hash(id, username);
     }
 
-    /**
-     * Indicates whether the user's credentials (password) has expired. Expired credentials prevent authentication.
-     * Implemented interface method {@link UserDetails}.
-     *
-     * @return {@code true} if the user's credentials are valid (ie non-expired).
-     */
-    @Override
-    public boolean isCredentialsNonExpired() {
-        return true;
+    public Set<Role> getRoles() {
+        return roles;
+    }
+    public void setRoles(Set<Role> roles) {
+        this.roles = roles;
+    }
+    public String getPasswordResetCode() {
+        return passwordResetCode;
+    }
+    public void setPasswordResetCode(String passwordResetCode) {
+        this.passwordResetCode = passwordResetCode;
+    }
+    public List<Product> getProductList() {
+        return productList;
+    }
+    public void setProductList(List<Product> productList) {
+        this.productList = productList;
+    }
+    public String getEmail() {
+        return email;
+    }
+    public void setEmail(String email) {
+        this.email = email;
+    }
+    public void setPassword(String password) {
+        this.password = password;
+    }
+    public void setUsername(String username) {
+        this.username = username;
     }
 
-    /**
-     * Indicates whether the user is enabled or disabled. A disabled user cannot be authenticated.
-     * Implemented interface method {@link UserDetails}.
-     *
-     * @return {@code true} if the user is enabled.
-     */
-    @Override
-    public boolean isEnabled() {
-        return isActive();
+    public String getUsername() {
+        return username;
     }
 
-    /**
-     * Returns the authorities granted to the user.
-     * Implemented interface method {@link UserDetails}.
-     *
-     * @return object of type {@link Set} is a list of user roles.
-     */
-    @Override
-    public Collection<? extends GrantedAuthority> getAuthorities() {
-        return getRoles();
+    public String getPassword() {
+        return password;
+    }
+
+    public Long getId() {
+        return id;
     }
 }

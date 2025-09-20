@@ -84,7 +84,7 @@ class Registration extends Component {
                 <h4><FontAwesomeIcon className="mr-2" icon={faUserPlus}/> SIGN UP</h4>
                 <hr align="left" width="550"/>
                 {this.props.isRegistered ? <div className="alert alert-success col-6" role="alert">
-                    Activation code has been sent to your email!
+                    Registration successful! You can now log in.
                 </div> : null}
                 <form onSubmit={this.onClickSignUp}>
                     <div className="form-group row">

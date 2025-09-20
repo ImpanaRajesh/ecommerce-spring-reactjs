@@ -1,8 +1,8 @@
 import {
     FETCH_CART_SUCCESS,
     LOADING_CART,
-    PERFUME_ADDED_TO_CART_SUCCESS,
-    PERFUME_REMOVED_FROM_CART_SUCCESS
+    PRODUCT_ADDED_TO_CART_SUCCESS,
+    PRODUCT_REMOVED_FROM_CART_SUCCESS
 } from "../utils/constants/actions-types";
 
 const initialState = {
@@ -20,10 +20,10 @@ const reducer = (state = initialState, action) => {
         case FETCH_CART_SUCCESS:
             return {...state, cartItems: payload, loading: false};
 
-        case PERFUME_ADDED_TO_CART_SUCCESS:
+        case PRODUCT_ADDED_TO_CART_SUCCESS:
             return {...state};
 
-        case PERFUME_REMOVED_FROM_CART_SUCCESS:
+        case PRODUCT_REMOVED_FROM_CART_SUCCESS:
             return {...state, cartItems: payload};
 
         default:

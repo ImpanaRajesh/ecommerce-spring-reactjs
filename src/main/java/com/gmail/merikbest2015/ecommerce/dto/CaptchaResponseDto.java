@@ -10,7 +10,6 @@ import java.util.Set;
  * The response is a JSON object.
  * The @JsonIgnoreProperties annotation indicate that any properties not bound in this type should be ignored.
  *
- * @author Miroslav Khotinskiy (merikbest2015@gmail.com)
  * @version 1.0
  */
 @JsonIgnoreProperties(ignoreUnknown = true)

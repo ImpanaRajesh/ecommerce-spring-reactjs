@@ -7,6 +7,8 @@ import com.gmail.merikbest2015.ecommerce.repository.UserRepository;
 import com.gmail.merikbest2015.ecommerce.service.OrderService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 
@@ -17,7 +19,6 @@ import java.util.List;
  * is a service - a component of the service layer. Service is a subtype of @Component class.
  * Using this annotation will automatically search for service beans.
  *
- * @author Miroslav Khotinskiy (merikbest2015@gmail.com)
  * @version 1.0
  * @see Order
  * @see OrderService
@@ -25,6 +26,8 @@ import java.util.List;
  */
 @Service
 public class OrderServiceImpl implements OrderService {
+    private static final Logger logger = LoggerFactory.getLogger(OrderServiceImpl.class);
+
     /**
      * Implementation of the {@link OrderRepository} interface
      * for working with orders with a database.
@@ -38,12 +41,6 @@ public class OrderServiceImpl implements OrderService {
     private final UserRepository userRepository;
 
     /**
-     * Implementation of the {@link MailSender} class
-     * for working with email.
-     */
-    private final MailSender mailSender;
-
-    /**
      * Constructor for initializing the main variables of the order service.
      * The @Autowired annotation will allow Spring to automatically initialize objects.
      *
@@ -51,14 +48,11 @@ public class OrderServiceImpl implements OrderService {
      *                        for working with orders with a database.
      * @param userRepository  implementation of the {@link UserRepository} interface
      *                        for working with user with a database.
-     * @param mailSender      implementation of the {@link MailSender} class
-     *                        for working with email.
      */
     @Autowired
-    public OrderServiceImpl(OrderRepository orderRepository, UserRepository userRepository, MailSender mailSender) {
+    public OrderServiceImpl(OrderRepository orderRepository, UserRepository userRepository) {
         this.orderRepository = orderRepository;
         this.userRepository = userRepository;
-        this.mailSender = mailSender;
     }
 
     /**
@@ -68,6 +62,7 @@ public class OrderServiceImpl implements OrderService {
      */
     @Override
     public List<Order> findAll() {
+        logger.info("Fetching all orders");
         return orderRepository.findAll();
     }
 
@@ -79,6 +74,7 @@ public class OrderServiceImpl implements OrderService {
      */
     @Override
     public Order save(Order order) {
+        logger.info("Saving order with ID: {}", order.getId());
         return orderRepository.save(order);
     }
 
@@ -90,11 +86,12 @@ public class OrderServiceImpl implements OrderService {
      */
     @Override
     public List<Order> findOrderByUser(User user) {
+        logger.info("Fetching orders for user: {}", user.getEmail());
         return orderRepository.findOrderByUser(user);
     }
 
     /**
-     * Saves the user order and send message with order params to email address.
+     * Saves the user order.
      *
      * @param validOrder  requested valid order.
      * @param userSession requested authenticated user.
@@ -102,10 +99,11 @@ public class OrderServiceImpl implements OrderService {
      */
     @Override
     public Order postOrder(Order validOrder, User userSession) {
+        logger.info("Posting new order for user: {}", userSession.getEmail());
         User user = userRepository.findByEmail(userSession.getEmail());
         Order order = new Order(user);
 
-        order.getPerfumeList().addAll(user.getPerfumeList());
+        order.getProductList().addAll(user.getProductList());
         order.setTotalPrice(validOrder.getTotalPrice());
         order.setFirstName(validOrder.getFirstName());
         order.setLastName(validOrder.getLastName());
@@ -114,35 +112,10 @@ public class OrderServiceImpl implements OrderService {
         order.setPostIndex(validOrder.getPostIndex());
         order.setEmail(validOrder.getEmail());
         order.setPhoneNumber(validOrder.getPhoneNumber());
-        user.getPerfumeList().clear();
+        user.getProductList().clear();
 
         orderRepository.save(order);
-
-        StringBuilder perfumes = new StringBuilder();
-        order.getPerfumeList().forEach((perfume) ->
-        {
-            perfumes.append(perfume.getPerfumer());
-            perfumes.append(" ");
-            perfumes.append(perfume.getPerfumeTitle());
-            perfumes.append(" — $");
-            perfumes.append(perfume.getPrice());
-            perfumes.append(".00");
-            perfumes.append("\n");
-        });
-
-        String subject = "Order #" + order.getId();
-        String message = "Hello " + order.getFirstName() + "!\n" +
-                "Thank you for your order in Perfume online store.\n" +
-                "Your order number is " + order.getId() + "\n" +
-                "Date: " + order.getDate() + "\n" +
-                "Name: " + order.getFirstName() + " " + order.getLastName() + "\n" +
-                "Address: " + order.getCity() + ", " + order.getAddress() + "\n" +
-                "Post index: " + order.getPostIndex() + "\n" +
-                "Phone: " + order.getPhoneNumber() + "\n" +
-                "Perfumes: " + "\n" + perfumes + "\n" +
-                "Total price: $" + order.getTotalPrice();
-
-        mailSender.send(order.getEmail(), subject, message);
+        logger.info("Order created with ID: {} for user: {}", order.getId(), user.getEmail());
 
         return order;
     }

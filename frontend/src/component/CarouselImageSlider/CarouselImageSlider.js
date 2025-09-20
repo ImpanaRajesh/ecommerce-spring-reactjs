@@ -6,12 +6,12 @@ const sliderItems = [
     {
         id: "98",
         name: "Photo 1",
-        url: "https://i.ibb.co/dkpHPXQ/1million-ENG.jpg"
+        url: process.env.PUBLIC_URL + "/images/homepage/Food.png"
     },
     {
         id: "59",
         name: "Photo 2",
-        url: "https://i.ibb.co/C0vbNcy/dior-ENG.jpg"
+        url: process.env.PUBLIC_URL + "/images/homepage/Furniture.png"
     },
 ];
 

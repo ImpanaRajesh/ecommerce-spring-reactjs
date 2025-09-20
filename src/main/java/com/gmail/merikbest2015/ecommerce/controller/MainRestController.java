@@ -1,7 +1,7 @@
 package com.gmail.merikbest2015.ecommerce.controller;
 
-import com.gmail.merikbest2015.ecommerce.domain.Perfume;
-import com.gmail.merikbest2015.ecommerce.service.PerfumeService;
+import com.gmail.merikbest2015.ecommerce.domain.Product;
+import com.gmail.merikbest2015.ecommerce.service.ProductService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Home page controller class.
@@ -20,28 +22,28 @@ import java.util.List;
  * The @RequestMapping("/api/v1/rest") annotation informs that this controller will process requests whose URI begins
  * with "/api/v1/rest".
  *
- * @author Miroslav Khotinskiy (merikbest2015@gmail.com)
  * @version 2.0
- * @see Perfume
- * @see PerfumeService
+ * @see Product
+ * @see ProductService
  */
 @RestController
 @RequestMapping("/api/v1/rest")
 public class MainRestController {
+    private static final Logger logger = LoggerFactory.getLogger(MainRestController.class);
     /**
      * Service object for working with products.
      */
-    private final PerfumeService perfumeService;
+    private final ProductService productService;
 
     /**
      * Constructor for initializing the main variables of the main controller.
      * The @Autowired annotation will allow Spring to automatically initialize objects.
      *
-     * @param perfumeService Service object for working with products.
+     * @param productService Service object for working with products.
      */
     @Autowired
-    public MainRestController(PerfumeService perfumeService) {
-        this.perfumeService = perfumeService;
+    public MainRestController(ProductService productService) {
+        this.productService = productService;
     }
 
     /**
@@ -52,22 +54,24 @@ public class MainRestController {
      */
     @GetMapping
     public ResponseEntity<?> getAllProducts() {
-        List<Perfume> perfumes = perfumeService.findAll();
+        logger.info("Fetching all products for home page");
+        List<Product> products = productService.findAll();
 
-        return new ResponseEntity<>(perfumes, HttpStatus.OK);
+        return new ResponseEntity<>(products, HttpStatus.OK);
     }
 
     /**
      * Returns product to the home page.
      * URL request {"/product/{id}"}, method GET.
      *
-     * @param perfumeId product id.
+     * @param productId product id.
      * @return ResponseEntity with HTTP response: status code, headers, and body.
      */
     @GetMapping("/product/{id}")
-    public ResponseEntity<?> getProduct(@PathVariable("id") Long perfumeId) {
-        Perfume perfume = perfumeService.getOne(perfumeId);
+    public ResponseEntity<?> getProduct(@PathVariable("id") Long productId) {
+        logger.info("Fetching product with ID: {}", productId);
+        Product product = productService.getOne(productId);
 
-        return new ResponseEntity<>(perfume, HttpStatus.OK);
+        return new ResponseEntity<>(product, HttpStatus.OK);
     }
 }

@@ -11,7 +11,6 @@ import java.util.Map;
 /**
  * The service layer interface describes a set of methods for working with objects of the {@link User} class.
  *
- * @author Miroslav Khotinskiy (merikbest2015@gmail.com)
  * @version 1.0
  * @see User
  * @see UserServiceImpl
@@ -49,14 +48,6 @@ public interface UserService {
     User findByUsername(String username);
 
     /**
-     * Returns the user that has the same activation code as the value of the input parameter.
-     *
-     * @param code activation code to return.
-     * @return The {@link User} class object.
-     */
-    User findByActivationCode(String code);
-
-    /**
      * Returns the user that has the same password reset code as the value of the input parameter.
      *
      * @param code password reset code.
@@ -79,25 +70,6 @@ public interface UserService {
      * @return true if the user is not exists.
      */
     boolean addUser(User user);
-
-    /**
-     * Return true if activation code is exists.
-     *
-     * @param code activation code from the database.
-     * @return true if activation code is exists.
-     */
-    boolean activateUser(String code);
-
-    /**
-     * Send message to user email with activation/reset code.
-     *
-     * @param user the user to whom a message with an activation code will be sent to email.
-     * @param emailMessages email message body.
-     * @param subject email message subject.
-     * @param code activation/reset code.
-     * @param urlPart part of url.
-     */
-    void sendMessage(User user, List<String> emailMessages, String subject, String code, String urlPart);
 
     /**
      * Send password reset code to user email.
@@ -133,10 +105,10 @@ public interface UserService {
     void updateProfile(User user, String password, String email);
 
     /**
-     * Save perfume review.
+     * Save Product review.
      *
-     * @param review    review for current perfume with author and message
-     * @param perfumeId perfume id in database
+     * @param review    review for current Product with author and message
+     * @param ProductId Product id in database
      */
-    void addReviewToPerfume(Review review, Long perfumeId);
+    void addReviewToProduct(Review review, Long ProductId);
 }

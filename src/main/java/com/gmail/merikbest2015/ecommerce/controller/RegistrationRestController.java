@@ -16,6 +16,8 @@ import javax.validation.Valid;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Registration controller class.
@@ -25,7 +27,6 @@ import java.util.Map;
  * The @RequestMapping("/api/v1/rest") annotation informs that this controller will process requests whose URI begins
  * with "/api/v1/rest".
  *
- * @author Miroslav Khotinskiy (merikbest2015@gmail.com)
  * @version 2.0
  * @see User
  * @see UserService
@@ -34,6 +35,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/v1/rest")
 public class RegistrationRestController {
+    private static final Logger logger = LoggerFactory.getLogger(RegistrationRestController.class);
     /**
      * URL for request to the google server.
      */
@@ -85,61 +87,59 @@ public class RegistrationRestController {
             @Valid User user,
             BindingResult bindingResult
     ) {
+        if (user == null) {
+            logger.error("Registration failed: user object is null");
+            return new ResponseEntity<>("User data is missing", HttpStatus.BAD_REQUEST);
+        }
+        logger.info("Registration attempt for email: {}", user.getEmail());
         String url = String.format(CAPTCHA_URL, secret, captcha);
-        CaptchaResponseDto captchaResponse = restTemplate.postForObject(url, Collections.emptyList(), CaptchaResponseDto.class);
-
+        CaptchaResponseDto captchaResponse = null;
+        try {
+            captchaResponse = restTemplate.postForObject(url, Collections.emptyList(), CaptchaResponseDto.class);
+        } catch (Exception e) {
+            logger.error("Captcha verification failed: {}", e.getMessage(), e);
+            return new ResponseEntity<>("Captcha verification failed", HttpStatus.BAD_REQUEST);
+        }
+        if (captchaResponse == null) {
+            logger.error("Captcha response is null for email: {}", user.getEmail());
+            return new ResponseEntity<>("Captcha service unavailable", HttpStatus.BAD_REQUEST);
+        }
         boolean isConfirmEmpty = StringUtils.isEmpty(passwordConfirm);
         boolean isPasswordDifferent = user.getPassword() != null && !user.getPassword().equals(passwordConfirm);
         Map<String, String> errors = new HashMap<>();
-
         if (isConfirmEmpty) {
+            logger.warn("Registration failed: password confirmation empty for email: {}", user.getEmail());
             errors.put("password2Error", "Password confirmation cannot be empty");
-
             return new ResponseEntity<>(errors, HttpStatus.BAD_REQUEST);
         }
-
         if (isPasswordDifferent) {
+            logger.warn("Registration failed: passwords do not match for email: {}", user.getEmail());
             errors.put("passwordError", "Passwords do not match");
-
             return new ResponseEntity<>(errors, HttpStatus.BAD_REQUEST);
         }
-
         if (bindingResult.hasErrors() || !captchaResponse.isSuccess()) {
-            Map<String, String> bindingResultErrors = ControllerUtils.getErrors(bindingResult);
-
+            logger.warn("Registration failed: validation or captcha error for email: {}", user.getEmail());
+            Map<String, String> bindingResultErrors = null;
+            try {
+                bindingResultErrors = ControllerUtils.getErrors(bindingResult);
+            } catch (Exception e) {
+                logger.error("ControllerUtils.getErrors failed: {}", e.getMessage(), e);
+                bindingResultErrors = new HashMap<>();
+                bindingResultErrors.put("validationError", "Validation failed");
+            }
             return new ResponseEntity<>(bindingResultErrors, HttpStatus.BAD_REQUEST);
         }
-
         if (!userService.addUser(user)) {
+            logger.warn("Registration failed: email already used - {}", user.getEmail());
             errors.put("emailError", "Email is already used");
-
             return new ResponseEntity<>(errors, HttpStatus.BAD_REQUEST);
         }
-
         if (!captchaResponse.isSuccess()) {
+            logger.warn("Registration failed: captcha not filled for email: {}", user.getEmail());
             errors.put("captchaError", "Fill captcha");
-
             return new ResponseEntity<>(errors, HttpStatus.BAD_REQUEST);
         }
-
+        logger.info("Registration successful for email: {}", user.getEmail());
         return new ResponseEntity<>(HttpStatus.CREATED);
-    }
-
-    /**
-     * Returns a message that the user has activated the activation code and registered on the site.
-     * URL request {"/activate/{code}"}, method GET.
-     *
-     * @param code activation code.
-     * @return ResponseEntity with HTTP response: status code, headers, and body.
-     */
-    @GetMapping("/activate/{code}")
-    public ResponseEntity<?> activateEmailCode(@PathVariable String code) {
-        boolean isActivated = userService.activateUser(code);
-
-        if (isActivated) {
-            return new ResponseEntity<>("User successfully activated", HttpStatus.OK);
-        } else {
-            return new ResponseEntity<>("Activation code not found", HttpStatus.NOT_FOUND);
-        }
     }
 }

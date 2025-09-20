@@ -14,7 +14,6 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
  * The class implements the {@link WebMvcConfigurer} interface.
  * Marked with @Configuration annotation - the class is the source of the bean definition.
  *
- * @author Miroslav Khotinskiy (merikbest2015@gmail.com)
  * @version 2.0
  */
 @Configuration

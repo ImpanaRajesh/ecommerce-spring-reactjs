@@ -9,13 +9,14 @@ import com.gmail.merikbest2015.ecommerce.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
 import java.util.List;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * User controller class.
@@ -25,7 +26,6 @@ import java.util.Map;
  * The @RequestMapping("/api/v1/rest") annotation informs that this controller will process requests whose URI begins
  * with "/api/v1/rest".
  *
- * @author Miroslav Khotinskiy (merikbest2015@gmail.com)
  * @version 2.0
  * @see User
  * @see Order
@@ -35,6 +35,8 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/v1/rest")
 public class UserRestController {
+    private static final Logger logger = LoggerFactory.getLogger(UserRestController.class);
+
     /**
      * Service object for working with users.
      */
@@ -62,12 +64,13 @@ public class UserRestController {
      * Returns profile information for current user.
      * URL request {"/user/edit"}, method GET.
      *
-     * @param userSession request authenticated user.
+     * @param email request authenticated user.
      * @return ResponseEntity with HTTP response: status code, headers, and body.
      */
     @GetMapping("/user/edit")
-    public ResponseEntity<?> getUserInfo(@AuthenticationPrincipal User userSession) {
-        User user = userService.findByEmail(userSession.getEmail());
+    public ResponseEntity<?> getUserInfo(@RequestParam String email) {
+        logger.info("Fetching user info for email: {}", email);
+        User user = userService.findByEmail(email);
 
         return new ResponseEntity<>(user, HttpStatus.OK);
     }
@@ -76,16 +79,19 @@ public class UserRestController {
      * Save edited password by user.
      * URL request {"/user/edit"}, method PUT.
      *
-     * @param userSession request authenticated user.
-     * @param request     data transfer object for authenticated user.
+     * @param email   request authenticated user.
+     * @param request data transfer object for authenticated user.
      * @return ResponseEntity with HTTP response: status code, headers, and body.
      */
     @PutMapping("/user/edit")
     public ResponseEntity<?> updateUserInfo(
-            @AuthenticationPrincipal User userSession,
+            @RequestParam String email,
             @RequestBody AuthenticationRequestDTO request
     ) {
-        userService.updateProfile(userSession, request.getPassword(), request.getEmail());
+        logger.info("Updating user info for email: {}", email);
+        User user = userService.findByEmail(email);
+        userService.updateProfile(user, request.getPassword(), request.getEmail());
+        logger.info("User info updated for email: {}", email);
 
         return new ResponseEntity<>(HttpStatus.OK);
     }
@@ -94,38 +100,41 @@ public class UserRestController {
      * Returns all user orders.
      * URL request {"/user/orders"}, method GET.
      *
-     * @param userSession requested authenticated user.
+     * @param email requested authenticated user.
      * @return ResponseEntity with HTTP response: status code, headers, and body.
      */
     @GetMapping("/user/orders")
-    public ResponseEntity<?> getAllUserOrders(@AuthenticationPrincipal User userSession) {
-        User user = userService.findByEmail(userSession.getEmail());
+    public ResponseEntity<?> getAllUserOrders(@RequestParam String email) {
+        logger.info("Fetching all orders for user: {}", email);
+        User user = userService.findByEmail(email);
         List<Order> orders = orderService.findOrderByUser(user);
 
         return new ResponseEntity<>(orders, HttpStatus.OK);
     }
 
     /**
-     * Save perfume review with author and message.
+     * Save Product review with author and message.
      * URL request {"/user/review"}, method POST.
      *
-     * @param perfumeId     perfume id.
-     * @param review        review for current perfume with author and message.
+     * @param ProductId     Product id.
+     * @param review        review for current Product with author and message.
      * @param bindingResult errors in validating http request.
      * @return ResponseEntity with HTTP response: status code, headers, and body.
      */
     @PostMapping("/user/review")
-    public ResponseEntity<?> addReviewToPerfume(
-            @RequestParam(required = false, name = "perfumeId") Long perfumeId,
+    public ResponseEntity<?> addReviewToProduct(
+            @RequestParam(required = false, name = "ProductId") Long ProductId,
             @Valid Review review,
             BindingResult bindingResult
     ) {
         if (bindingResult.hasErrors()) {
+            logger.warn("Validation errors while adding review for ProductId: {}", ProductId);
             Map<String, String> errorsMap = ControllerUtils.getErrors(bindingResult);
 
             return new ResponseEntity<>(errorsMap, HttpStatus.BAD_REQUEST);
         } else {
-            userService.addReviewToPerfume(review, perfumeId);
+            userService.addReviewToProduct(review, ProductId);
+            logger.info("Review added for ProductId: {} by author: {}", ProductId, review.getAuthor());
 
             return new ResponseEntity<>(HttpStatus.OK);
         }

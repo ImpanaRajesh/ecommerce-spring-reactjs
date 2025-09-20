@@ -14,13 +14,13 @@ const OrdersTable = ({orders}) => {
                 <table className="table mt-4">
                     <thead>
                     <tr>
-                        <th scope="col">Order №</th>
+                        <th scope="col">Order No</th>
                         <th scope="col">Date</th>
                         <th scope="col">Customer</th>
                         <th scope="col">Address</th>
                         <th scope="col">Post index</th>
                         <th scope="col">Goods</th>
-                        <th scope="col">Sum, $</th>
+                        <th scope="col">Total Amount</th>
                         <th scope="col"></th>
                     </tr>
                     </thead>
@@ -34,15 +34,13 @@ const OrdersTable = ({orders}) => {
                                 <th>{order.city + " " + order.address}</th>
                                 <th>{order.postIndex}</th>
                                 <th>
-                                    {order.perfumeList.map((perfume) => {
+                                    {order.productList.map((product) => {
                                         return (
-                                            <p key={perfume.id}>Id товара:
-                                                <Link to={`/product/${perfume.id}`}>{perfume.id}</Link>
-                                            </p>
+                                            <p key={product.id}>Product ID: <Link to={`/product/${product.id}`}>{product.id}</Link></p>
                                         )
                                     })}
                                 </th>
-                                <th>{order.totalPrice}</th>
+                                <th>${order.totalPrice}</th>
                             </tr>
                         )
                     })}

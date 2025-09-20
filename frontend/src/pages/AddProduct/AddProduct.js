@@ -6,22 +6,17 @@ import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 
 import ToastShow from "../../component/Toasts/ToastShow";
 import AccountNavbar from "../../component/AccountNavbar/AccountNavbar";
-import {addPerfume, formReset} from "../../actions/admin-actions";
+import {addProduct, formReset} from "../../actions/admin-actions";
 
 class AddProduct extends Component {
     initialState = {
-        perfumeTitle: "",
-        perfumer: "",
-        year: "",
-        country: "",
-        type: "",
-        volume: "",
-        perfumeGender: "",
-        fragranceTopNotes: "",
-        fragranceMiddleNotes: "",
-        fragranceBaseNotes: "",
-        price: "",
-        file: null
+    productTitle: "",
+    manufacturer: "",
+    year: "",
+    category: "",
+    description: "",
+    price: "",
+    file: null
     };
 
     state = {
@@ -37,26 +32,20 @@ class AddProduct extends Component {
         event.preventDefault();
 
         const {
-            perfumeTitle, perfumer, year, country, type, volume, perfumeGender, fragranceTopNotes, fragranceMiddleNotes,
-            fragranceBaseNotes, price, file
+            productTitle, manufacturer, year, category, description, price, file
         } = this.state;
 
         const bodyFormData = new FormData();
 
         bodyFormData.append("file", file);
-        bodyFormData.append("perfumeTitle", perfumeTitle);
-        bodyFormData.append("perfumer", perfumer);
+        bodyFormData.append("productTitle", productTitle);
+        bodyFormData.append("manufacturer", manufacturer);
         bodyFormData.append("year", year);
-        bodyFormData.append("country", country);
-        bodyFormData.append("type", type);
-        bodyFormData.append("volume", volume);
-        bodyFormData.append("perfumeGender", perfumeGender);
-        bodyFormData.append("fragranceTopNotes", fragranceTopNotes);
-        bodyFormData.append("fragranceMiddleNotes", fragranceMiddleNotes);
-        bodyFormData.append("fragranceBaseNotes", fragranceBaseNotes);
+        bodyFormData.append("category", category);
+        bodyFormData.append("description", description);
         bodyFormData.append("price", price);
 
-        this.props.addPerfume(bodyFormData)
+        this.props.addProduct(bodyFormData)
             .then(() => {
                 if (this.props.success) {
                     this.setState({
@@ -85,48 +74,46 @@ class AddProduct extends Component {
 
     render() {
         const {
-            perfumeTitle, perfumer, year, country, type, volume, perfumeGender, fragranceTopNotes, fragranceMiddleNotes,
-            fragranceBaseNotes, price, showToast
+            productTitle, manufacturer, year, category, description, price, showToast
         } = this.state;
 
         const {
-            perfumeTitleError, perfumerError, yearError, countryError, typeError, volumeError,
-            perfumeGenderError, fragranceTopNotesError, fragranceMiddleNotesError, fragranceBaseNotesError,
-            priceError
+            productTitleError, manufacturerError, yearError,
+            categoryError, descriptionError, priceError
         } = this.props.errors;
 
         return (
             <div>
                 <AccountNavbar/>
                 <div className="container" style={{"display": showToast ? "block" : "none"}}>
-                    <ToastShow showToast={showToast} message={"Perfume successfully added!"}/>
+                    <ToastShow showToast={showToast} message={"Product successfully added!"}/>
                 </div>
                 <div className="container mt-5">
-                    <h4><FontAwesomeIcon className="mr-2" icon={faPlusSquare}/>Add perfume</h4>
+                    <h4><FontAwesomeIcon className="mr-2" icon={faPlusSquare}/>Add product</h4>
                     <br/>
                     <form onSubmit={this.onFormSubmit}>
                         <div className="form row">
                             <div className="col">
-                                <label>Perfume title: </label>
+                                <label>Product title: </label>
                                 <input
                                     type="text"
-                                    className={perfumeTitleError ? "form-control is-invalid" : "form-control"}
-                                    name="perfumeTitle"
-                                    value={perfumeTitle}
-                                    placeholder="Enter the perfume title"
+                                    className={productTitleError ? "form-control is-invalid" : "form-control"}
+                                    name="productTitle"
+                                    value={productTitle}
+                                    placeholder="Enter the product title"
                                     onChange={this.handleInputChange}/>
-                                <div className="invalid-feedback">{perfumeTitleError}</div>
+                                <div className="invalid-feedback">{productTitleError}</div>
                             </div>
                             <div className="col">
-                                <label>Brand: </label>
+                                <label>Manufacturer: </label>
                                 <input
                                     type="text"
-                                    className={perfumerError ? "form-control is-invalid" : "form-control"}
-                                    name="perfumer"
-                                    value={perfumer}
-                                    placeholder="Enter the brand"
+                                    className={manufacturerError ? "form-control is-invalid" : "form-control"}
+                                    name="manufacturer"
+                                    value={manufacturer}
+                                    placeholder="Enter the manufacturer"
                                     onChange={this.handleInputChange}/>
-                                <div className="invalid-feedback">{perfumerError}</div>
+                                <div className="invalid-feedback">{manufacturerError}</div>
                             </div>
                         </div>
                         <div className="form row mt-3">
@@ -141,90 +128,25 @@ class AddProduct extends Component {
                                     onChange={this.handleInputChange}/>
                                 <div className="invalid-feedback">{yearError}</div>
                             </div>
-                            <div className="col">
-                                <label>Manufacturer country: </label>
-                                <input
-                                    type="text"
-                                    className={countryError ? "form-control is-invalid" : "form-control"}
-                                    name="country"
-                                    value={country}
-                                    placeholder="Enter the manufacturer country"
-                                    onChange={this.handleInputChange}/>
-                                <div className="invalid-feedback">{countryError}</div>
-                            </div>
+                            {/* Removed country field */}
                         </div>
+                        {/* Removed type and volume fields */}
                         <div className="form row mt-3">
                             <div className="col">
-                                <label>Perfume type: </label>
-                                <input
-                                    type="text"
-                                    className={typeError ? "form-control is-invalid" : "form-control"}
-                                    name="type"
-                                    value={type}
-                                    placeholder="Enter the perfume type"
-                                    onChange={this.handleInputChange}/>
-                                <div className="invalid-feedback">{typeError}</div>
-                            </div>
-                            <div className="col">
-                                <label>Volume: </label>
-                                <input
-                                    type="text"
-                                    className={volumeError ? "form-control is-invalid" : "form-control"}
-                                    name="volume"
-                                    value={volume}
-                                    placeholder="Enter the volume"
-                                    onChange={this.handleInputChange}/>
-                                <div className="invalid-feedback">{volumeError}</div>
+                                <label>Category: </label>
+                                <select
+                                    className={categoryError ? "form-control is-invalid" : "form-control"}
+                                    name="category"
+                                    value={category}
+                                    onChange={this.handleInputChange}>
+                                    <option value="">Select category</option>
+                                    <option value="food">Food</option>
+                                    <option value="furniture">Furniture</option>
+                                </select>
+                                <div className="invalid-feedback">{categoryError}</div>
                             </div>
                         </div>
-                        <div className="form row mt-3">
-                            <div className="col">
-                                <label>Gender: </label>
-                                <input
-                                    type="text"
-                                    className={perfumeGenderError ? "form-control is-invalid" : "form-control"}
-                                    name="perfumeGender"
-                                    value={perfumeGender}
-                                    placeholder="Enter the gender"
-                                    onChange={this.handleInputChange}/>
-                                <div className="invalid-feedback">{perfumeGenderError}</div>
-                            </div>
-                            <div className="col">
-                                <label>Top notes: </label>
-                                <input
-                                    type="text"
-                                    className={fragranceTopNotesError ? "form-control is-invalid" : "form-control"}
-                                    name="fragranceTopNotes"
-                                    value={fragranceTopNotes}
-                                    placeholder="Enter the top notes"
-                                    onChange={this.handleInputChange}/>
-                                <div className="invalid-feedback">{fragranceTopNotesError}</div>
-                            </div>
-                        </div>
-                        <div className="form row mt-3">
-                            <div className="col">
-                                <label>Heart notes: </label>
-                                <input
-                                    type="text"
-                                    className={fragranceMiddleNotesError ? "form-control is-invalid" : "form-control"}
-                                    name="fragranceMiddleNotes"
-                                    value={fragranceMiddleNotes}
-                                    placeholder="Enter the heart notes"
-                                    onChange={this.handleInputChange}/>
-                                <div className="invalid-feedback">{fragranceMiddleNotesError}</div>
-                            </div>
-                            <div className="col">
-                                <label>Base notes: </label>
-                                <input
-                                    type="text"
-                                    className={fragranceBaseNotesError ? "form-control is-invalid" : "form-control"}
-                                    name="fragranceBaseNotes"
-                                    value={fragranceBaseNotes}
-                                    placeholder="Enter the base notes"
-                                    onChange={this.handleInputChange}/>
-                                <div className="invalid-feedback">{fragranceBaseNotesError}</div>
-                            </div>
-                        </div>
+                        {/* Removed fragranceMiddleNotes and fragranceBaseNotes fields as they are not in the product model */}
                         <div className="form row mt-3">
                             <div className="col">
                                 <label>Price: </label>
@@ -254,7 +176,7 @@ class AddProduct extends Component {
 }
 
 AddProduct.propTypes = {
-    addPerfume: PropTypes.func.isRequired,
+    addProduct: PropTypes.func.isRequired,
     formReset: PropTypes.func.isRequired,
     errors: PropTypes.object.isRequired,
     success: PropTypes.bool.isRequired
@@ -265,4 +187,4 @@ const mapStateToProps = (state) => ({
     success: state.admin.success,
 });
 
-export default connect(mapStateToProps, {addPerfume, formReset})(AddProduct);
+export default connect(mapStateToProps, {addProduct, formReset})(AddProduct);

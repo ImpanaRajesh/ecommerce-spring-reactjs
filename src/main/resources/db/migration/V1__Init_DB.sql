@@ -9,40 +9,29 @@ create table orders (
     first_name varchar(255),
     last_name varchar(255),
     phone_number varchar(255),
-    post_index int4 not null check (post_index>=5),
+    post_index int4 not null check (post_index >= 5),
     total_price float8,
     user_id int8,
     primary key (id)
 );
 
-create table orders_perfume_list (
+create table orders_product_list (
     order_id int8 not null,
-    perfume_list_id int8 not null,
-    perfume_list_order int4 not null,
-    primary key (order_id, perfume_list_order)
+    product_list_id int8 not null,
+    product_list_order int4 not null,
+    primary key (order_id, product_list_order)
 );
 
-create table perfume (
+create table product (
     id int8 not null,
-    country varchar(255),
+    product_title varchar(255) not null,
+    manufacturer varchar(255) not null,
+    year int4 not null,
+    product_category varchar(255) not null,
     description varchar(255),
     filename varchar(255),
-    fragrance_base_notes varchar(255),
-    fragrance_middle_notes varchar(255),
-    fragrance_top_notes varchar(255),
-    perfume_gender varchar(255),
-    perfume_title varchar(255),
-    perfumer varchar(255),
     price int4 not null,
-    type varchar(255),
-    volume varchar(255),
-    year int4 not null,
     primary key (id)
-);
-
-create table perfume_reviews (
-    perfume_id int8 not null,
-    reviews_id int8 not null
 );
 
 create table review (
@@ -53,6 +42,11 @@ create table review (
     primary key (id)
 );
 
+create table product_reviews (
+    product_id int8 not null,
+    reviews_id int8 not null
+);
+
 create table user_role (
     user_id int8 not null,
     roles varchar(255)
@@ -60,52 +54,49 @@ create table user_role (
 
 create table usr (
     id int8 not null,
-    activation_code varchar(255),
     password_reset_code varchar(255),
-    active boolean not null,
-    email varchar(255),
+    email varchar(255) not null,
     password varchar(255) not null,
     username varchar(255) not null,
     primary key (id)
 );
 
-create table usr_perfume_list (
+create table usr_product_list (
     user_id int8 not null,
-    perfume_list_id int8 not null
+    product_list_id int8 not null
 );
 
-alter table if exists perfume_reviews
-    add constraint UK_gp5u9cs9leiwnbh2rhn27e2w7
-    unique (reviews_id);
+alter table if exists product_reviews
+    add constraint UK_product_reviews_reviews_id unique (reviews_id);
 
 alter table if exists orders
-    add constraint FK7ncuqw9n77odylknbo8aikc9w
+    add constraint FK_orders_user
     foreign key (user_id) references usr;
 
-alter table if exists orders_perfume_list
-    add constraint FKi6hpa14qaenek8pc9pf3vmlei
-    foreign key (perfume_list_id) references perfume;
+alter table if exists orders_product_list
+    add constraint FK_orders_product_list_product
+    foreign key (product_list_id) references product;
 
-alter table if exists orders_perfume_list
-    add constraint FK8jft4d30d5dgvauht7ssndwau
+alter table if exists orders_product_list
+    add constraint FK_orders_product_list_order
     foreign key (order_id) references orders;
 
-alter table if exists perfume_reviews
-    add constraint FKq51iuslnvq3nw8teocq9y7ag8
+alter table if exists product_reviews
+    add constraint FK_product_reviews_review
     foreign key (reviews_id) references review;
 
-alter table if exists perfume_reviews
-    add constraint FK7k3k0ru1omu7xdtdamtrl276
-    foreign key (perfume_id) references perfume;
+alter table if exists product_reviews
+    add constraint FK_product_reviews_product
+    foreign key (product_id) references product;
 
 alter table if exists user_role
-    add constraint FKfpm8swft53ulq2hl11yplpr5
+    add constraint FK_user_role_user
     foreign key (user_id) references usr;
 
-alter table if exists usr_perfume_list
-    add constraint FK1n7n8prjoexkp1twc9f6kgbtm
-    foreign key (perfume_list_id) references perfume;
+alter table if exists usr_product_list
+    add constraint FK_usr_product_list_product
+    foreign key (product_list_id) references product;
 
-alter table if exists usr_perfume_list
-    add constraint FKc5b4lo20noteewtlrq1kd8nhs
+alter table if exists usr_product_list
+    add constraint FK_usr_product_list_user
     foreign key (user_id) references usr;

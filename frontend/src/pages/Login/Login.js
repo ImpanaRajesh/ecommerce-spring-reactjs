@@ -5,7 +5,7 @@ import PropTypes from "prop-types";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faEnvelope, faLock, faSignInAlt} from "@fortawesome/free-solid-svg-icons";
 
-import {login, formReset, activateAccount} from "../../actions/auth-actions";
+import {login, formReset} from "../../actions/auth-actions";
 
 class Login extends Component {
     state = {
@@ -15,10 +15,6 @@ class Login extends Component {
 
     componentDidMount() {
         this.props.formReset();
-
-        if (this.props.match.params.code) {
-            this.props.activateAccount(this.props.match.params.code);
-        }
     }
 
     onClickSignIn = (event) => {
@@ -92,7 +88,6 @@ class Login extends Component {
 Login.propTypes = {
     login: PropTypes.func.isRequired,
     formReset: PropTypes.func.isRequired,
-    activateAccount: PropTypes.func.isRequired,
     error: PropTypes.string.isRequired,
     success: PropTypes.string.isRequired
 };
@@ -102,4 +97,4 @@ const mapStateToProps = (state) => ({
     success: state.auth.success
 });
 
-export default connect(mapStateToProps, {login, formReset, activateAccount})(Login);
+export default connect(mapStateToProps, {login, formReset})(Login);

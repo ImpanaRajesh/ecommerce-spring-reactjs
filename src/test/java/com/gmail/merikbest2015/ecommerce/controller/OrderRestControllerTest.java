@@ -1,7 +1,7 @@
 package com.gmail.merikbest2015.ecommerce.controller;
 
 import com.gmail.merikbest2015.ecommerce.domain.Order;
-import com.gmail.merikbest2015.ecommerce.domain.Perfume;
+import com.gmail.merikbest2015.ecommerce.domain.Product;
 import com.gmail.merikbest2015.ecommerce.domain.User;
 import com.gmail.merikbest2015.ecommerce.repository.OrderRepository;
 import com.gmail.merikbest2015.ecommerce.repository.UserRepository;
@@ -47,30 +47,30 @@ public class OrderRestControllerTest {
 
     @Test
     public void getOrder() throws Exception {
-        List<Perfume> perfumes = new ArrayList<>();
+        List<Product> products = new ArrayList<>();
         User user = new User();
-        Perfume perfume = new Perfume();
+        Product product = new Product();
 
-        user.setPerfumeList(perfumes);
-        user.getPerfumeList().add(perfume);
+        user.setProductList(products);
+        user.getProductList().add(product);
 
-        assertNotNull(user.getPerfumeList());
-        assertEquals(1, user.getPerfumeList().size());
+        assertNotNull(user.getProductList());
+        assertEquals(1, user.getProductList().size());
     }
 
     @Test
     public void addOrder() throws Exception {
-        List<Perfume> perfumes = new ArrayList<>();
-        Perfume perfume = new Perfume();
+        List<Product> products = new ArrayList<>();
+        Product product = new Product();
         User user = new User();
 
-        user.setPerfumeList(perfumes);
-        user.getPerfumeList().add(perfume);
+        user.setProductList(products);
+        user.getProductList().add(product);
 
         Order order = new Order(user);
         order.setId(1L);
         order.setFirstName("John");
-        order.setPerfumeList(user.getPerfumeList());
+        order.setProductList(user.getProductList());
 
         when(userRepository.save(user)).thenReturn(user);
         when(orderRepository.save(order)).thenReturn(order);
@@ -85,24 +85,24 @@ public class OrderRestControllerTest {
         assertEquals(order, savedOrder);
 
         assertNotNull(user);
-        assertNotNull(user.getPerfumeList());
-        assertEquals(1, user.getPerfumeList().size());
+        assertNotNull(user.getProductList());
+        assertEquals(1, user.getProductList().size());
         assertNotNull(order);
         assertEquals(1L, order.getId());
         assertEquals("John", order.getFirstName());
-        assertEquals(1, order.getPerfumeList().size());
+        assertEquals(1, order.getProductList().size());
     }
 
     @Test
     public void finalizeOrder() throws Exception {
-        List<Perfume> perfumes = new ArrayList<>();
+        List<Product> products = new ArrayList<>();
         User user = new User();
-        Perfume perfume = new Perfume();
+        Product product = new Product();
         Order order = new Order(user);
 
-        user.setPerfumeList(perfumes);
-        user.getPerfumeList().add(perfume);
-        order.setPerfumeList(user.getPerfumeList());
+        user.setProductList(products);
+        user.getProductList().add(product);
+        order.setProductList(user.getProductList());
 
         when(orderRepository.findAll()).thenReturn(Collections.singletonList(order));
 
@@ -112,10 +112,10 @@ public class OrderRestControllerTest {
 
         assertEquals(Collections.singletonList(order), orders);
         assertNotNull(user);
-        assertNotNull(user.getPerfumeList());
-        assertEquals(1, user.getPerfumeList().size());
+        assertNotNull(user.getProductList());
+        assertEquals(1, user.getProductList().size());
         assertNotNull(order);
-        assertEquals(1, order.getPerfumeList().size());
+        assertEquals(1, order.getProductList().size());
     }
 
     @Test

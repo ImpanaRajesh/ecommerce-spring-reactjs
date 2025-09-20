@@ -23,11 +23,11 @@ const AccountNavbar = () => {
                         </li>
                         <li className="nav-item">
                             <Link to={"/admin/add"} className="nav-link text-light mx-3">
-                                <FontAwesomeIcon className="mr-2" icon={faPlusSquare}/>Add perfume</Link>
+                                <FontAwesomeIcon className="mr-2" icon={faPlusSquare}/>Add product</Link>
                         </li>
                         <li className="nav-item">
                             <Link to={"/product/list/edit"} className="nav-link text-light mx-3">
-                                <FontAwesomeIcon className="mr-2" icon={faList}/>List of perfumes</Link>
+                                <FontAwesomeIcon className="mr-2" icon={faList}/>List of products</Link>
                         </li>
                     </ul>
                     :

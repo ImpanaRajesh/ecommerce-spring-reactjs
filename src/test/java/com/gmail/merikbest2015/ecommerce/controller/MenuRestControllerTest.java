@@ -1,11 +1,14 @@
 package com.gmail.merikbest2015.ecommerce.controller;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.gmail.merikbest2015.ecommerce.domain.Perfume;
-import com.gmail.merikbest2015.ecommerce.dto.PerfumeSearchFilterDto;
-import com.gmail.merikbest2015.ecommerce.repository.PerfumeRepository;
-import com.gmail.merikbest2015.ecommerce.service.PerfumeService;
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.hasSize;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.util.Arrays;
+
 import org.junit.jupiter.api.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,18 +18,10 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-
-import static org.hamcrest.Matchers.*;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.gmail.merikbest2015.ecommerce.domain.Product;
+import com.gmail.merikbest2015.ecommerce.dto.ProductSearchFilterDto;
+import com.gmail.merikbest2015.ecommerce.repository.ProductRepository;
 
 @RunWith(SpringRunner.class)
 @AutoConfigureMockMvc
@@ -40,52 +35,53 @@ class MenuRestControllerTest {
     private ObjectMapper mapper;
 
     @MockBean
-    private PerfumeRepository perfumeRepository;
+    private ProductRepository productRepository;
 
     @Test
-    void findProductsByFilterParams() throws Exception {
+    void findByProductCategory() throws Exception {
+        // Given
+        ProductSearchFilterDto filterDto = new ProductSearchFilterDto();
+        filterDto.setProductCategory("food");
 
+        Product product = new Product();
+        product.setManufacturer("FreshFarms");
+        product.setProductCategory("food");
+        product.setProductTitle("Apple");
+
+        when(productRepository.findByProductCategoryOrderByPriceDesc("food"))
+                .thenReturn(Arrays.asList(product));
+
+        // When + Then
+        mockMvc.perform(post("/api/v1/rest/menu/category")
+                .contentType("application/json")
+                .content(mapper.writeValueAsString(filterDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[*].manufacturer", contains("FreshFarms")))
+                .andExpect(jsonPath("$[*].productCategory", contains("food")));
     }
 
     @Test
-    void findByPerfumeGender() throws Exception {
-        PerfumeSearchFilterDto perfumeSearchFilterDto = new PerfumeSearchFilterDto();
-        perfumeSearchFilterDto.setPerfumeGender("женский");
+    void findByManufacturer() throws Exception {
+        // Given
+        ProductSearchFilterDto filterDto = new ProductSearchFilterDto();
+        filterDto.setManufacturer("Gucci");
 
-        Perfume perfume = new Perfume();
-        perfume.setPerfumer("Gucci");
-        perfume.setPerfumeGender("женский");
+        Product product = new Product();
+        product.setManufacturer("Gucci");
+        product.setProductCategory("furniture");
+        product.setProductTitle("Chair");
 
-        when(perfumeRepository.findByPerfumeGenderOrderByPriceDesc("женский"))
-                .thenReturn(Arrays.asList(perfume));
+        when(productRepository.findByManufacturerOrderByPriceDesc("Gucci"))
+                .thenReturn(Arrays.asList(product));
 
-        mockMvc.perform(post("/api/v1/rest/menu/gender")
+        // When + Then
+        mockMvc.perform(post("/api/v1/rest/menu/Manufacturer")
                 .contentType("application/json")
-                .content(mapper.writeValueAsString(perfumeSearchFilterDto)))
+                .content(mapper.writeValueAsString(filterDto)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
-                .andExpect(jsonPath("$[*].perfumer", contains("Gucci")))
-                .andExpect(jsonPath("$[*].perfumeGender", contains("женский")));
-    }
-
-    @Test
-    void findByPerfumer() throws Exception {
-        PerfumeSearchFilterDto perfumeSearchFilterDto = new PerfumeSearchFilterDto();
-        perfumeSearchFilterDto.setPerfumer("Gucci");
-
-        Perfume perfume = new Perfume();
-        perfume.setPerfumer("Gucci");
-        perfume.setPerfumeGender("женский");
-
-        when(perfumeRepository.findByPerfumerOrderByPriceDesc("Gucci"))
-                .thenReturn(Arrays.asList(perfume));
-
-        mockMvc.perform(post("/api/v1/rest/menu/perfumer")
-                .contentType("application/json")
-                .content(mapper.writeValueAsString(perfumeSearchFilterDto)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(1)))
-                .andExpect(jsonPath("$[*].perfumer", contains("Gucci")))
-                .andExpect(jsonPath("$[*].perfumeGender", contains("женский")));
+                .andExpect(jsonPath("$[*].manufacturer", contains("Gucci")))
+                .andExpect(jsonPath("$[*].productCategory", contains("furniture")));
     }
 }

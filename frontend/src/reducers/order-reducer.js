@@ -8,7 +8,7 @@ import {
 
 const initialState = {
     orders: [],
-    perfumes: [],
+    products: [],
     errors: {},
     orderIndex: ""
 };
@@ -18,7 +18,7 @@ const reducer = (state = initialState, action) => {
 
     switch (type) {
         case FETCH_ORDER_SUCCESS:
-            return {...state, perfumes: payload, errors: {}};
+            return {...state, products: payload, errors: {}};
 
         case ORDER_ADDED_SUCCESS:
             return {...state};

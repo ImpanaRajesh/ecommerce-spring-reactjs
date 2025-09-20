@@ -1,7 +1,7 @@
 package com.gmail.merikbest2015.ecommerce.controller;
 
-import com.gmail.merikbest2015.ecommerce.domain.Perfume;
-import com.gmail.merikbest2015.ecommerce.repository.PerfumeRepository;
+import com.gmail.merikbest2015.ecommerce.domain.Product;
+import com.gmail.merikbest2015.ecommerce.repository.ProductRepository;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,38 +29,38 @@ public class MainRestControllerTest {
     private MockMvc mockMvc;
 
     @MockBean
-    private PerfumeRepository perfumeRepository;
+    private ProductRepository productRepository;
 
     @Test
     public void getAllProducts() throws Exception {
-        Perfume perfumeOne = new Perfume();
-        perfumeOne.setId(1L);
-        perfumeOne.setPerfumer("Gucci");
+        Product productOne = new Product();
+        productOne.setId(1L);
+        productOne.setManufacturer("Gucci");
 
-        Perfume perfumeTwo = new Perfume();
-        perfumeTwo.setId(2L);
-        perfumeTwo.setPerfumer("Dior");
+        Product productTwo = new Product();
+        productTwo.setId(2L);
+        productTwo.setManufacturer("Dior");
 
-        when(perfumeRepository.findAll()).thenReturn(Arrays.asList(perfumeOne, perfumeTwo));
+        when(productRepository.findAll()).thenReturn(Arrays.asList(productOne, productTwo));
 
         mockMvc.perform(get("/api/v1/rest"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(2)))
                 .andExpect(jsonPath("$[*].id", containsInAnyOrder(1, 2)))
-                .andExpect(jsonPath("$[*].perfumer", containsInAnyOrder("Gucci", "Dior")));
+                .andExpect(jsonPath("$[*].manufacturer", containsInAnyOrder("Gucci", "Dior")));
     }
 
     @Test
     public void getProduct() throws Exception {
-        Perfume perfumeOne = new Perfume();
-        perfumeOne.setId(1L);
-        perfumeOne.setPerfumer("Gucci");
+        Product productOne = new Product();
+        productOne.setId(1L);
+        productOne.setManufacturer("Gucci");
 
-        when(perfumeRepository.getOne(anyLong())).thenReturn(perfumeOne);
+        when(productRepository.getOne(anyLong())).thenReturn(productOne);
 
         mockMvc.perform(get("/api/v1/rest/1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id", equalTo(1)))
-                .andExpect(jsonPath("$.perfumer", equalTo("Gucci")));
+                .andExpect(jsonPath("$.manufacturer", equalTo("Gucci")));
     }
 }

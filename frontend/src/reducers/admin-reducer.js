@@ -1,8 +1,8 @@
 import {
-    PERFUME_ADDED_SUCCESS,
-    PERFUME_UPDATED_SUCCESS,
-    PERFUME_ADDED_FAILURE,
-    PERFUME_UPDATED_FAILURE,
+    PRODUCT_ADDED_SUCCESS,
+    PRODUCT_UPDATED_SUCCESS,
+    PRODUCT_ADDED_FAILURE,
+    PRODUCT_UPDATED_FAILURE,
     FETCH_USER_SUCCESS,
     FETCH_ALL_USERS_SUCCESS,
     FETCH_ALL_USERS_ORDERS_SUCCESS,
@@ -21,16 +21,16 @@ const reducer = (state = initialState, action) => {
     const {type, payload} = action;
 
     switch (type) {
-        case PERFUME_ADDED_SUCCESS:
+        case PRODUCT_ADDED_SUCCESS:
             return {...state, success: true, errors: {}};
 
-        case PERFUME_ADDED_FAILURE:
+        case PRODUCT_ADDED_FAILURE:
             return {...state, success: false, errors: payload};
 
-        case PERFUME_UPDATED_SUCCESS:
+        case PRODUCT_UPDATED_SUCCESS:
             return {...state, success: true, errors: {}};
 
-        case PERFUME_UPDATED_FAILURE:
+        case PRODUCT_UPDATED_FAILURE:
             return {...state, success: false, errors: payload};
 
         case FETCH_USER_SUCCESS:

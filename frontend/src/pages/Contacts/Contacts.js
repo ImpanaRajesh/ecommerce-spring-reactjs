@@ -7,15 +7,19 @@ function Contacts() {
         <div className="container mt-5">
             <h4><FontAwesomeIcon className="ml-2 mr-2" icon={faInfoCircle}/>Contacts</h4>
             <br/>
-            <p><b>Mobile:</b> (066) 696-66-23<br/>
-                <b>E-mail:</b> merikbest2015@gmail.com</p>
+            <p><b>Mobile:</b> +1 (312) 468-7010<br/>
+                <b>E-mail:</b> rimpana38@gmail.com</p>
             <br/>
-            <h6>Working time</h6>
-            <p>The online store is open from 08:00 to 20:00 without breaks and weekends. <br/>
-                Online orders are accepted around the clock.</p>
+            <h5>Working time</h5>
+            <p>🕗 &nbsp; Our online store is open daily from <strong>08:00 AM to 9:00 PM</strong>, with no breaks or weekends. <br/>
+                💻 &nbsp; Online orders are accepted <strong>24/7</strong> — shop anytime, anywhere! <br/>
+                🚚 &nbsp; Fast & reliable delivery right to your doorstep. <br/>
+                🔒 &nbsp; Secure payments and hassle-free checkout. <br/>
+                📞 &nbsp; Customer support available during business hours to assist you.
+            </p>
             <br/>
-            <h6>Delivery</h6>
-            <p>Delivery of orders come through courier service.</p>
+            <h5>Delivery</h5>
+            <p>Delivery of orders come through courier service to you respective addresses.</p>
         </div>
     )
 }
